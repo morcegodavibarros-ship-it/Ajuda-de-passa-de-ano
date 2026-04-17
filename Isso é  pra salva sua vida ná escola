@@ -1,0 +1,162 @@
+import tkinter as tk
+import random
+
+# ===== JANELA =====
+janela = tk.Tk()
+janela.attributes("-fullscreen", True)
+janela.configure(bg="#111111")
+
+# ===== SCROLL =====
+canvas = tk.Canvas(janela, bg="#111111", highlightthickness=0)
+canvas.pack(side="left", fill="both", expand=True)
+
+scroll = tk.Scrollbar(janela, command=canvas.yview)
+scroll.pack(side="right", fill="y")
+
+canvas.configure(yscrollcommand=scroll.set)
+
+frame = tk.Frame(canvas, bg="#111111")
+canvas.create_window((0, 0), window=frame, anchor="nw")
+
+frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
+
+# ===== TÍTULO =====
+tk.Label(frame,
+    text="💻 SISTEMA DE VIDA REAL\n\n↓ ROLE ↓",
+    fg="#00FF00", bg="#111111",
+    font=("Courier", 22)
+).pack(pady=20)
+
+# ===== VIDA REAL =====
+vida = [
+"1. Terminar a escola",
+"2. Conseguir um trabalho",
+"3. Ganhar dinheiro",
+"4. Aprender profissão",
+"5. Ajudar a família",
+"6. Ter responsabilidade",
+"7. Pagar contas",
+"8. Economizar dinheiro",
+"9. Investir dinheiro",
+"10. Melhorar de vida",
+"11. Aprender habilidades",
+"12. Fazer cursos",
+"13. Trabalhar melhor",
+"14. Crescer na carreira",
+"15. Comprar coisas importantes",
+"16. Ter disciplina",
+"17. Resolver problemas",
+"18. Pensar no futuro",
+"19. Fazer escolhas certas",
+"20. Não desistir",
+"21. Criar oportunidades",
+"22. Aprender com erros",
+"23. Ser independente",
+"24. Evoluir sempre",
+"25. Construir seu futuro"
+]
+
+for item in vida:
+    tk.Label(frame,
+        text=item,
+        fg="#00FF00", bg="#111111",
+        font=("Courier", 12),
+        justify="left"
+    ).pack(anchor="w", padx=20)
+
+# ===== BOTÃO SURPRESA =====
+prova_frame = tk.Frame(frame, bg="#111111")
+
+def mostrar_prova():
+    prova_frame.pack(pady=30)
+
+tk.Button(frame,
+    text="🎁 SURPRESA",
+    command=mostrar_prova,
+    fg="#00FF00", bg="#111111",
+    font=("Courier", 14)
+).pack(pady=30)
+
+# ===== PROVA =====
+entradas = []
+respostas = []
+
+for i in range(18):
+    n1 = random.randint(1, 20)
+    n2 = random.randint(1, 10)
+
+    if i < 9:
+        if random.choice([True, False]):
+            pergunta = f"{i+1}) {n1} + {n2}"
+            resp = n1 + n2
+        else:
+            pergunta = f"{i+1}) {n1} - {n2}"
+            resp = n1 - n2
+    else:
+        if random.choice([True, False]):
+            pergunta = f"{i+1}) {n1} * {n2}"
+            resp = n1 * n2
+        else:
+            pergunta = f"{i+1}) {n1} % {n2}"
+            resp = n1 % n2
+
+    tk.Label(prova_frame,
+        text=pergunta,
+        fg="#00FF00", bg="#111111"
+    ).pack()
+
+    e = tk.Entry(prova_frame,
+        fg="#00FF00", bg="#111111",
+        insertbackground="#00FF00"
+    )
+    e.pack()
+
+    entradas.append(e)
+    respostas.append(resp)
+
+resultado = tk.Label(prova_frame,
+    text="",
+    fg="#00FF00", bg="#111111"
+)
+resultado.pack(pady=10)
+
+# ===== EMPREGOS =====
+empregos = [
+"💻 Programador",
+"🎮 Criador de Jogos",
+"🏥 Médico",
+"🏗️ Engenheiro",
+"💰 Empresário",
+"🎨 Designer",
+"📹 Youtuber (disciplinado)",
+"📊 Investidor"
+]
+
+def corrigir():
+    acertos = 0
+    
+    for i in range(len(entradas)):
+        try:
+            resposta = int(entradas[i].get())
+            if resposta == respostas[i]:
+                acertos += 1
+        except:
+            pass
+    
+    if acertos >= 12:
+        emprego = random.choice(empregos)
+        resultado.config(text=f"🎉 PARABÉNS!\nSeu futuro pode ser:\n{emprego}")
+    else:
+        resultado.config(text="❌ Precisa melhorar!")
+
+tk.Button(prova_frame,
+    text="FINALIZAR",
+    command=corrigir,
+    fg="#00FF00", bg="#111111"
+).pack(pady=10)
+
+# ===== SAIR =====
+janela.bind("<Escape>", lambda e: janela.destroy())
+
+janela.mainloop()
